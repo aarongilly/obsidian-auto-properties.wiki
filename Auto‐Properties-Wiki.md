@@ -24,11 +24,15 @@ Auto-Properties is an Obsidian plugin that automatically fills note frontmatter 
 
 ## Core Concepts
 
+> [!NOTE]
+> You configure **rules** in the plugin's settings. Each is associated with a property key, content target, and triggering method(s).
+
 A **rule** maps a pattern in your note (or a file attribute) to a **frontmatter property key**. When its trigger fires, the plugin reads the note body, applies the rule's logic, and writes the result to the specified property.
 
 - If the rule finds nothing, any existing value for that key is cleared (set to null).
+- An auto-add key will not be automatically added to the note until it finds a matching value to pull.
 - The first rule that produces a non-empty value for a given key wins — later rules for the same key are skipped.
-- Rules run in order. You can reorder them in settings.
+- Rules run in order from top to bottom.
 
 ---
 
@@ -85,7 +89,7 @@ Finds lines in the note body that match a pattern and pulls content from them.
 
 ### Between
 
-Finds content that appears between two delimiter strings.
+Finds content that appears between two delimiter strings. This is the most broadly capable rule. Essentially every other rule can be replicated through clever usage of the `start` and `end` parameters. 
 
 **Type value:** `"between"`
 
@@ -98,7 +102,7 @@ Finds content that appears between two delimiter strings.
 | `multiline` | boolean | `false` | Match spans that cross line boundaries |
 
 **Notes:**
-- When `start` is `"![["` and `inclusive` is true, the result has the `!` stripped (embed → link). Size aliases like `|500` are also removed.
+- When `start` is `"![["` and `inclusive` is true, the result has the `!` stripped (embed → link). Size aliases like `|500` are also removed to prevent your picture property from being listed as the number "500" (e.g.)
 - Without `multiline`, each line is scanned independently for delimiter pairs.
 - With `multiline`, the entire note body is searched as one string — useful for fenced code blocks, multi-line callout bodies, etc.
 
@@ -182,6 +186,9 @@ The `format` field can compose these into richer strings. For example, `${result
 
 Each rule has an independent list of triggers that control when it fires. Rules with no triggers enabled only run via the command palette.
 
+> [!TIP]
+> You can bind a hotkey (e.g. `ctrl+s`) to the `Auto-properties: Update Auto-properties` command for convenient, on-demand rule updating
+
 | Trigger | JSON value | When it fires |
 |---|---|---|
 | Modify | `"modification"` | Shortly after the note content changes (only fires for the currently active file) |
@@ -196,8 +203,10 @@ Multiple triggers can be active at once — add them as an array:
 
 **Choosing the right trigger:**
 - Use **Modify** for properties that should always reflect the current note content (e.g. task counts, image links).
-- Use **Open** for one-time initialization that doesn't need to update constantly.
+- Use **Open** for properties that update when you *open* the note.
 - Use **Focus** for properties that should be stamped when you leave the note (e.g. a `modified` date that only updates when you're done editing).
+
+> Tip: I like to use **focus** for most things.
 
 ---
 
@@ -207,7 +216,7 @@ Multiple triggers can be active at once — add them as an array:
 |---|---|---|
 | Enabled | `"enabled"` | Set to `false` to disable a rule without deleting it. Rules default to enabled. |
 | Auto-add | `"autoadd"` | When `true`, the rule creates the frontmatter property if it doesn't already exist. When `false`, the rule only fires if the property key is already present in frontmatter. |
-| No overwrite | `"no_overwrite"` | When `true`, the rule skips writing if the property already has a non-empty value. Useful for set-once properties like creation metadata. |
+| No overwrite | `"no_overwrite"` | When `true`, the rule skips writing if the property already has a non-empty value. Useful for set-once properties like creation metadata or other things you'd only want to run once |
 
 ---
 
@@ -217,7 +226,7 @@ These fields shape the final value before it's written to frontmatter.
 
 ### `pull`
 
-Controls how many matches are collected:
+Controls how matches are collected:
 
 | Value | Result type | Description |
 |---|---|---|
@@ -265,8 +274,8 @@ Each rule can be restricted to certain folders to avoid running on notes where i
 
 | Field | JSON key | Description |
 |---|---|---|
-| Run in folders | `"whererun"` | Array of folder paths. Rule only processes notes inside these folders. |
-| Ignore folders | `"whereignore"` | Array of folder paths. Rule skips notes inside these folders. |
+| Run in folders | `"whererun"` | Array of folder paths. Confines the rule to a **whitelist** of desired folders. |
+| Ignore folders | `"whereignore"` | Array of folder paths. Rule skips notes inside these **blacklist** folders. |
 
 - Paths match on prefix — `"Projects"` matches `Projects/My Note.md` and `Projects/Sub/Note.md`.
 - `whereignore` wins if both conditions are satisfied.
@@ -274,7 +283,7 @@ Each rule can be restricted to certain folders to avoid running on notes where i
 
 ```json
 "whererun": ["Work/Projects", "Personal/Goals"],
-"whereignore": ["Work/Archive"]
+"whereignore": ["Templates/"]
 ```
 
 ---
@@ -285,8 +294,8 @@ Two commands are available via the command palette (`Cmd/Ctrl+P`):
 
 | Command | Description |
 |---|---|
-| **Auto-Properties: Update auto-properties** | Runs all triggered rules against the currently active note |
-| **Auto-Properties: Update auto-properties for every note in vault** | Runs all triggered rules across every markdown file in the vault |
+| **Auto-Properties: Update auto-properties** | Runs all rules against the currently active note |
+| **Auto-Properties: Update auto-properties for every note in vault** | Runs all rules across every markdown file in the vault |
 
 Both commands behave as a "manual" trigger — they bypass the trigger filter and run every enabled rule (that passes scope checks).
 
