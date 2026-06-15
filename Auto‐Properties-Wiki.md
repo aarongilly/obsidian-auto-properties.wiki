@@ -284,7 +284,7 @@ Example: `"format": "https://example.com/notes/${result}"` would turn a result o
 
 ## Scope
 
-Each rule can be restricted to certain folders to avoid running on notes where it doesn't apply.
+Each rule can be restricted to certain folders (or specific files) via a blacklist or whitelist to avoid running on notes where it doesn't apply.
 
 | Field | JSON key | Description |
 |---|---|---|
@@ -299,6 +299,10 @@ Each rule can be restricted to certain folders to avoid running on notes where i
 "whererun": ["Work/Projects", "Personal/Goals"],
 "whereignore": ["Work/Archive"]
 ```
+
+To specify an individual file, simply include the file extension. 
+
+Example: add `Home Page.md` to the Ignore folders and that individual page would also be ignored. 
 
 ---
 
