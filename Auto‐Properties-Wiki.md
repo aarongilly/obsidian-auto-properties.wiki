@@ -231,7 +231,7 @@ Controls how many matches are collected:
 Applies to file-type rules when pull word count.  
 When `true`, removes text not shown in 'Preview' (e.g. link text)
 
-Example: There are five words [[none of the words in this link section count|here]].
+Example: `There are five words [[none of the words in this link section count|here]].`
 
 ### `strip_markdown`
 
